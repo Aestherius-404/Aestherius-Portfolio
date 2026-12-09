@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Admin access
+
+Set `SUPABASE_ADMIN_USER_IDS` in `.env.local` to a comma-separated list of the authorized Supabase Auth user IDs. Set the same server-side environment variable in production. Requests to admin pages and server actions are denied unless the signed-in user's ID is on this list. The app fails closed if the variable is missing.
+
+Supabase Auth sends signup confirmation emails. Set the project's Site URL and allow the `/login` callback URL under **Authentication > URL Configuration** (for example, `http://localhost:3000/login` for development and `https://your-domain/login` for production). The callback must be allowed so the browser can complete email confirmation before navigating to the admin page.
+
+Email delivery is managed by Supabase, not this app. For production, configure a custom SMTP provider under **Authentication > SMTP Settings**, then check Supabase Auth logs and the provider's delivery/bounce logs if messages are missing.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

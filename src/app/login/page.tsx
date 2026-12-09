@@ -8,6 +8,9 @@ import { createClient } from '@/lib/supabase-client'
 export default function LoginPage() {
   const supabase = createClient()
   const router = useRouter()
+  const redirectTo = typeof window === 'undefined'
+    ? undefined
+    : new URL('/login', window.location.origin).toString()
 
   useEffect(() => {
     const checkUser = async () => {
@@ -24,7 +27,7 @@ export default function LoginPage() {
         supabaseClient={supabase}
         appearance={{ theme: ThemeSupa }}
         providers={[]}
-        redirectTo="/admin"
+        redirectTo={redirectTo}
       />
     </div>
   )
