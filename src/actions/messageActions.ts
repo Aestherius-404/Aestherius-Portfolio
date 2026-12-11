@@ -3,6 +3,11 @@ import prisma from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 
+export async function listMessages() {
+  await requireAdmin();
+  return prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" } });
+}
+
 export async function markRead(id: string) {
   await requireAdmin()
   await prisma.contactMessage.update({ where: { id }, data: { read: true } })
