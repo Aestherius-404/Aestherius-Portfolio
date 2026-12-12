@@ -19,6 +19,10 @@ const projectFieldsSchema = z.object({
   content: z.string().min(1, "Content is required")
 });
 
+type ProjectActionState = { ok: boolean; error: string };
+
+class ProjectInputError extends Error {}
+
 function getTextField(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
@@ -28,7 +32,7 @@ function getOptionalTextField(formData: FormData, name: string): string | null {
   const value = formData.get(name);
   if (value === null) return null;
   if (typeof value !== "string") {
-    throw new Error(`${name} must be text`);
+    throw new ProjectInputError(`${name} must be text`);
   }
   return value.trim() || null;
 }
@@ -37,7 +41,7 @@ function getImageFile(formData: FormData): File | null {
   const value = formData.get("image");
   if (value === null || value === "") return null;
   if (typeof value === "string") {
-    throw new Error("Image must be an uploaded file");
+    throw new ProjectInputError("Image must be an uploaded file");
   }
   return value.size > 0 ? value : null;
 }
@@ -51,7 +55,7 @@ function parseProjectFields(formData: FormData) {
   });
 
   if (!result.success) {
-    throw new Error(result.error.issues[0]?.message ?? "Invalid project details");
+    throw new ProjectInputError(result.error.issues[0]?.message ?? "Invalid project details");
   }
 
   return {
@@ -90,69 +94,94 @@ export async function getProjectById(id: string) {
   return prisma.project.findUnique({ where: { id } });
 }
 
-export async function createProject(formData: FormData) {
+export async function createProject(
+  _previousState: ProjectActionState,
+  formData: FormData
+): Promise<ProjectActionState> {
   await requireAdmin();
 
-  const fields = parseProjectFields(formData);
-  const file = getImageFile(formData);
-  let imageUrl = getOptionalTextField(formData, "imageUrl");
-  let uploadedImageUrl: string | null = null;
-
-  if (file) {
-    uploadedImageUrl = await uploadProjectImage(file);
-    imageUrl = uploadedImageUrl;
-  }
-
   try {
-    await prisma.project.create({
-      data: { ...fields, imageUrl }
-    });
+    const fields = parseProjectFields(formData);
+    const file = getImageFile(formData);
+    let imageUrl = getOptionalTextField(formData, "imageUrl");
+    let uploadedImageUrl: string | null = null;
+
+    if (file) {
+      uploadedImageUrl = await uploadProjectImage(file);
+      imageUrl = uploadedImageUrl;
+    }
+
+    try {
+      await prisma.project.create({
+        data: { ...fields, imageUrl }
+      });
+    } catch (error) {
+      if (uploadedImageUrl) await cleanupUploadedImage(uploadedImageUrl);
+      throw error;
+    }
+
+    revalidateProjectPages();
+    return { ok: true, error: "" };
   } catch (error) {
-    if (uploadedImageUrl) await cleanupUploadedImage(uploadedImageUrl);
+    if (error instanceof ProjectInputError) {
+      return { ok: false, error: error.message };
+    }
     throw error;
   }
-
-  revalidateProjectPages();
 }
 
-export async function updateProject(id: string, formData: FormData) {
+export async function updateProject(
+  _previousState: ProjectActionState,
+  formData: FormData
+): Promise<ProjectActionState> {
   await requireAdmin();
-  if (!id.trim()) throw new Error("Project ID is required");
 
-  const fields = parseProjectFields(formData);
-  const project = await prisma.project.findUnique({ where: { id } });
-  if (!project) throw new Error("Project not found");
-
-  const file = getImageFile(formData);
-  let imageUrl = formData.has("imageUrl")
-    ? getOptionalTextField(formData, "imageUrl")
-    : project.imageUrl;
-  let uploadedImageUrl: string | null = null;
-
-  if (file) {
-    uploadedImageUrl = await uploadProjectImage(file);
-    imageUrl = uploadedImageUrl;
-  }
+  const id = getTextField(formData, "id").trim();
+  if (!id) return { ok: false, error: "Project ID is required" };
 
   try {
-    await prisma.project.update({
-      where: { id },
-      data: { ...fields, imageUrl }
-    });
-  } catch (error) {
-    if (uploadedImageUrl) await cleanupUploadedImage(uploadedImageUrl);
-    throw error;
-  }
+    const fields = parseProjectFields(formData);
+    const file = getImageFile(formData);
+    const project = await prisma.project.findUnique({ where: { id } });
+    if (!project) return { ok: false, error: "Project not found" };
 
-  revalidateProjectPages();
+    let imageUrl = formData.has("imageUrl")
+      ? getOptionalTextField(formData, "imageUrl")
+      : project.imageUrl;
+    let uploadedImageUrl: string | null = null;
 
-  if (project.imageUrl && project.imageUrl !== imageUrl) {
-    try {
-      await deleteProjectImage(project.imageUrl);
-    } catch (error) {
-      console.error("Project updated, but its previous image could not be deleted", error);
-      throw new Error("Project updated, but its previous image could not be deleted");
+    if (file) {
+      uploadedImageUrl = await uploadProjectImage(file);
+      imageUrl = uploadedImageUrl;
     }
+
+    try {
+      await prisma.project.update({
+        where: { id },
+        data: { ...fields, imageUrl }
+      });
+    } catch (error) {
+      if (uploadedImageUrl) await cleanupUploadedImage(uploadedImageUrl);
+      throw error;
+    }
+
+    revalidateProjectPages();
+
+    if (project.imageUrl && project.imageUrl !== imageUrl) {
+      try {
+        await deleteProjectImage(project.imageUrl);
+      } catch (error) {
+        console.error("Project updated, but its previous image could not be deleted", error);
+        throw new Error("Project updated, but its previous image could not be deleted");
+      }
+    }
+
+    return { ok: true, error: "" };
+  } catch (error) {
+    if (error instanceof ProjectInputError) {
+      return { ok: false, error: error.message };
+    }
+    throw error;
   }
 }
 
