@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { deleteProjectImage, uploadProjectImage } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 const projectFieldsSchema = z.object({
@@ -203,4 +204,6 @@ export async function deleteProject(id: string) {
       throw new Error("Project deleted, but its image could not be removed");
     }
   }
+
+  redirect("/admin/projects?deleted=1");
 }

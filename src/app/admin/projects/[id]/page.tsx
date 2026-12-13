@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
+import DeleteProjectButton from "@/components/projects/DeleteProjectButton";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -17,6 +18,7 @@ export default async function ProjectPreviewPage({ params }: Props) {
         <Link href={`/admin/projects/${id}/edit`} className="bg-black text-white px-4 py-2 rounded">
           Edit this project
         </Link>
+        <DeleteProjectButton id={project.id} title={project.title} />
       </div>
     </div>
   );

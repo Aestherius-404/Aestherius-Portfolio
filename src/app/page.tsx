@@ -45,7 +45,7 @@ export default async function Home() {
             {featuredProjects.map((project: Project) => (
               <Link href={`/projects/${project.slug}`} key={project.id} className="bg-white p-5 rounded shadow">
                 {project.imageUrl && (
-                  <Image src={project.imageUrl} alt={project.title} width={400} height={220} className="rounded w-full h-48 object-cover" />
+                  <Image src={project.imageUrl} alt={project.title} width={400} height={220} unoptimized className="rounded w-full h-48 object-cover" />
                 )}
                 <h3 className="text-xl font-semibold mt-4">{project.title}</h3>
                 <p className="text-gray-600 mt-2 line-clamp-2">{project.description}</p>

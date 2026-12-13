@@ -18,7 +18,7 @@ export default async function ProjectPage({ params }: Props) {
     <main className="max-w-4xl mx-auto px-6 py-20">
       <Link href="/projects" className="text-gray-500 mb-6 inline-block">← Back to projects</Link>
       <h1 className="text-4xl font-bold">{project.title}</h1>
-      {project.imageUrl && <Image src={project.imageUrl} alt={project.title} width={900} height={500} className="w-full rounded mt-6" />}
+      {project.imageUrl && <Image src={project.imageUrl} alt={project.title} width={900} height={500} unoptimized className="w-full rounded mt-6" />}
       <p className="mt-6 text-lg">{project.description}</p>
       <div className="mt-8 flex gap-4">
         {project.liveUrl && <a href={project.liveUrl} target="_blank" className="bg-black text-white px-5 py-2 rounded">Live Demo</a>}

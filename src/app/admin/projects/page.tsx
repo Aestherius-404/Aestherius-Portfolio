@@ -2,8 +2,13 @@ import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 
-export default async function ProjectListPage() {
+type Props = {
+  searchParams: Promise<{ deleted?: string | string[] }>;
+};
+
+export default async function ProjectListPage({ searchParams }: Props) {
   await requireAdmin();
+  const { deleted } = await searchParams;
   const projects = await prisma.project.findMany({ orderBy: { order: "asc" } });
 
   return (
@@ -14,6 +19,11 @@ export default async function ProjectListPage() {
           New Project
         </Link>
       </div>
+      {deleted === "1" && (
+        <p role="status" className="mb-6 rounded border border-green-300 bg-green-50 p-3 text-green-800">
+          Project deleted successfully.
+        </p>
+      )}
       <div className="space-y-4">
         {projects.map((p) => (
           <div key={p.id} className="border p-4 rounded-lg flex justify-between items-center">
