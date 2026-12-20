@@ -11,7 +11,7 @@ function DeleteSubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="bg-red-700 text-white px-4 py-2 rounded disabled:opacity-50"
+      className="rounded-full bg-red-700 px-4 py-2 font-semibold text-white transition-colors hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {pending ? "Deleting..." : "Delete permanently"}
     </button>
@@ -32,7 +32,7 @@ export default function DeleteProjectButton({
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="mt-8 border border-red-700 text-red-700 px-4 py-2 rounded"
+        className="mt-8 rounded-full border border-red-300 px-4 py-2 font-medium text-red-700 transition-colors hover:bg-red-50"
       >
         Delete project
       </button>
@@ -40,7 +40,7 @@ export default function DeleteProjectButton({
   }
 
   return (
-    <div className="mt-8 rounded border border-red-300 bg-red-50 p-4">
+    <div className="mt-8 rounded-2xl border border-brand-border bg-brand-card p-4">
       <p className="font-semibold text-red-800">Delete “{title}”?</p>
       <p className="mt-1 text-sm text-red-700">
         This permanently removes the project from the portfolio. This action cannot be undone.
@@ -49,7 +49,7 @@ export default function DeleteProjectButton({
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="border px-4 py-2 rounded"
+          className="rounded-full border border-brand-border px-4 py-2 font-medium text-brand-dark transition-colors hover:border-brand-teal"
         >
           Cancel
         </button>

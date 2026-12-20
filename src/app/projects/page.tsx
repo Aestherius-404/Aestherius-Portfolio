@@ -16,14 +16,15 @@ export default async function ProjectsPage() {
   const projects = await getAllProjects();
 
   return (
-    <main className="max-w-5xl mx-auto px-6 py-20">
-      <h1 className="text-4xl font-bold mb-12">All Projects</h1>
-      <div className="grid md:grid-cols-2 gap-8">
+    <main className="mx-auto max-w-5xl px-6 py-20">
+      <p className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-brand-muted">Selected work</p>
+      <h1 className="mb-10 text-4xl font-bold tracking-tight text-brand-dark">Projects</h1>
+      <div className="grid gap-6 md:grid-cols-2">
         {projects.map((p) => (
-          <Link href={`/projects/${p.slug}`} key={p.id} className="border rounded p-6 hover:shadow-lg transition">
-            {p.imageUrl && <Image src={p.imageUrl} alt={p.title} width={500} height={280} unoptimized className="w-full h-52 object-cover rounded" />}
-            <h2 className="text-2xl font-semibold mt-4">{p.title}</h2>
-            <p className="text-gray-600 mt-2">{p.description}</p>
+          <Link href={`/projects/${p.slug}`} key={p.id} className="group rounded-2xl border border-brand-border bg-brand-card p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+            {p.imageUrl && <Image src={p.imageUrl} alt={p.title} width={500} height={280} unoptimized className="h-52 w-full rounded-xl object-cover" />}
+            <h2 className="mt-4 text-2xl font-semibold text-brand-dark decoration-brand-teal decoration-2 underline-offset-4 group-hover:underline">{p.title}</h2>
+            <p className="mt-2 text-brand-muted">{p.description}</p>
           </Link>
         ))}
       </div>

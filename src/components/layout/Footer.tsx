@@ -1,8 +1,8 @@
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-200 py-6 mt-12">
-      <div className="max-w-6xl mx-auto px-4 text-center text-gray-500 text-sm">
-        © {new Date().getFullYear()} Aestherius_Portfolio. All rights reserved.
+    <footer className="mt-12 border-t border-brand-border py-6">
+      <div className="mx-auto max-w-6xl px-4 text-center text-sm text-brand-muted">
+        © {new Date().getFullYear()} Jonas. All rights reserved.
       </div>
     </footer>
   )

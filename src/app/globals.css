@@ -3,22 +3,30 @@
 
 
 :root {
-  --background: #ffffff;
-  --foreground: lch(7.74% 0 296.81);
+  --background: #f5f1e8;
+  --foreground: #3f4755;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand-dark: #111827;
+  --color-brand-teal: #20d3c2;
+  --color-brand-teal-soft: #a5f3ef;
+  --color-brand-amber: #f59e0b;
+  --color-brand-amber-soft: #fef3c7;
+  --color-brand-bg: #f5f1e8;
+  --color-brand-card: #fbfbf9;
+  --color-brand-text: #3f4755;
+  --color-brand-muted: #6b7280;
+  --color-brand-border: #e9e9e4;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1e1d22;
-    --foreground: #ededed;
-  }
+:focus-visible {
+  outline: 2px solid #20d3c2;
+  outline-offset: 3px;
 }
 
 body {

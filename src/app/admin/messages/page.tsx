@@ -14,37 +14,37 @@ export default async function MessageInboxPage() {
       <h1 className="text-2xl font-bold mb-6">Contact Messages</h1>
       <div className="space-y-4">
         {messages.map((msg) => (
-          <div key={msg.id} className="border p-4 rounded-lg">
-            <p className="font-semibold">
+          <div key={msg.id} className="rounded-2xl border border-brand-border bg-brand-card p-5">
+            <p className="font-semibold text-brand-dark">
               {msg.name} — {msg.email}
             </p>
-            <p className="text-gray-700 mt-2">{msg.message.slice(0, 120)}...</p>
-            <p className="text-sm mt-2">{msg.read ? "✅ Read" : "🔴 Unread"}</p>
+            <p className="mt-2 text-brand-text">{msg.message.slice(0, 120)}...</p>
+            <p className="mt-2 text-sm text-brand-muted">{msg.read ? "Read" : "Unread"}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link
                 href={`/admin/messages/${msg.id}`}
-                className="px-3 py-1 bg-blue-600 text-white rounded"
+                className="rounded-full bg-brand-teal px-3 py-1.5 font-medium text-brand-dark transition-colors hover:bg-brand-teal-soft"
               >
                 View
               </Link>
               <form action={markRead.bind(null, msg.id)}>
-                <button type="submit" className="px-3 py-1 bg-green-600 text-white rounded">
+                <button type="submit" className="rounded-full border border-brand-border px-3 py-1.5 font-medium text-brand-dark transition-colors hover:border-brand-teal">
                   Mark Read
                 </button>
               </form>
               <form action={markUnread.bind(null, msg.id)}>
-                <button type="submit" className="px-3 py-1 bg-amber-600 text-white rounded">
+                <button type="submit" className="rounded-full border border-brand-border px-3 py-1.5 font-medium text-brand-dark transition-colors hover:border-brand-teal">
                   Mark Unread
                 </button>
               </form>
               <a
                 href={`mailto:${msg.email}?subject=Re: Your message&body=Hello ${msg.name},`}
-                className="px-3 py-1 bg-sky-500 text-white rounded"
+                className="rounded-full border border-brand-border px-3 py-1.5 font-medium text-brand-dark transition-colors hover:border-brand-teal"
               >
                 Reply Email
               </a>
               <form action={deleteMessage.bind(null, msg.id)}>
-                <button type="submit" className="px-3 py-1 bg-red-600 text-white rounded">
+                <button type="submit" className="rounded-full border border-red-300 px-3 py-1.5 font-medium text-red-700 transition-colors hover:bg-red-50">
                   Delete
                 </button>
               </form>

@@ -21,14 +21,38 @@ export default function LoginPage() {
   }, [supabase, router])
 
   return (
-    <div className="max-w-md mx-auto mt-24 px-6">
-      <h1 className="text-3xl font-bold mb-6">Admin Login</h1>
-      <Auth
-        supabaseClient={supabase}
-        appearance={{ theme: ThemeSupa }}
-        providers={[]}
-        redirectTo={redirectTo}
-      />
+    <div className="mx-auto mt-16 max-w-md px-6">
+      <div className="rounded-2xl border border-brand-border bg-brand-card p-6 sm:p-8">
+        <h1 className="mb-6 text-3xl font-bold tracking-tight text-brand-dark">Admin Login</h1>
+        <Auth
+          supabaseClient={supabase}
+          appearance={{
+            theme: ThemeSupa,
+            variables: {
+              default: {
+                colors: {
+                  brand: '#111827',
+                  brandAccent: '#20d3c2',
+                  brandButtonText: '#111827',
+                  defaultButtonBackground: '#fbfbf9',
+                  defaultButtonBackgroundHover: '#f7f7f4',
+                  defaultButtonBorder: '#e9e9e4',
+                  defaultButtonText: '#3f4755',
+                  inputBackground: '#f7f7f4',
+                  inputBorder: '#e9e9e4',
+                  inputBorderFocus: '#20d3c2',
+                  inputBorderHover: '#20d3c2',
+                  inputLabelText: '#111827',
+                  inputPlaceholder: '#6b7280',
+                  inputText: '#3f4755',
+                },
+              },
+            },
+          }}
+          providers={[]}
+          redirectTo={redirectTo}
+        />
+      </div>
     </div>
   )
 }
