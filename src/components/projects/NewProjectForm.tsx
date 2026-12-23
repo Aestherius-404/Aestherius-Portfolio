@@ -35,7 +35,7 @@ export default function NewProjectForm() {
           className="w-full rounded-lg border border-brand-border bg-brand-bg p-2 text-brand-text"
         />
         <p className="mt-1 text-sm text-brand-muted">
-          Select an image from your computer to upload it.
+          Images are resized and compressed to WebP when uploaded.
         </p>
       </div>
       <div>

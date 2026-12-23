@@ -16,6 +16,7 @@ async function getFeaturedProjects() {
 
 export default async function Home() {
   const featuredProjects = await getFeaturedProjects();
+  const firstImageProjectId = featuredProjects.find((project) => project.imageUrl)?.id;
 
   return (
     <main className="min-h-screen">
@@ -60,7 +61,17 @@ export default async function Home() {
                   Featured
                 </span>
                 {project.imageUrl && (
-                  <Image src={project.imageUrl} alt={project.title} width={400} height={220} unoptimized className="h-48 w-full rounded-xl object-cover" />
+                  <Image
+                    src={project.imageUrl}
+                    alt={project.title}
+                    width={400}
+                    height={220}
+                    sizes="(min-width: 1024px) 280px, (min-width: 768px) calc(33.33vw - 72px), calc(100vw - 88px)"
+                    loading={project.id === firstImageProjectId ? "eager" : "lazy"}
+                    fetchPriority={project.id === firstImageProjectId ? "high" : undefined}
+                    unoptimized
+                    className="h-48 w-full rounded-xl object-cover"
+                  />
                 )}
                 <h3 className="mt-4 text-xl font-semibold text-brand-dark decoration-brand-teal decoration-2 underline-offset-4 group-hover:underline">{project.title}</h3>
                 <p className="mt-2 line-clamp-2 text-brand-muted">{project.description}</p>

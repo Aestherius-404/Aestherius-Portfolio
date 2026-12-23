@@ -3,15 +3,16 @@ import { randomUUID } from 'node:crypto'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { createServerClient as createSupabaseServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import sharp from 'sharp'
 
 const PROJECT_IMAGE_BUCKET = 'project-images'
 const MAX_PROJECT_IMAGE_SIZE = 4 * 1024 * 1024
-const IMAGE_EXTENSIONS: Record<string, string> = {
-  'image/gif': 'gif',
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp'
-}
+const ACCEPTED_IMAGE_TYPES = new Set([
+  'image/gif',
+  'image/jpeg',
+  'image/png',
+  'image/webp'
+])
 
 function getServiceSupabaseClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -78,19 +79,36 @@ export async function createServerClient() {
 }
 
 export async function uploadProjectImage(file: File) {
-  const extension = IMAGE_EXTENSIONS[file.type]
-  if (!extension) {
+  if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
     throw new Error('Project images must be GIF, JPEG, PNG, or WebP files')
   }
   if (file.size === 0 || file.size > MAX_PROJECT_IMAGE_SIZE) {
     throw new Error('Project images must be 4 MB or smaller')
   }
 
+  const image = await sharp(Buffer.from(await file.arrayBuffer()), {
+    animated: file.type === 'image/gif',
+    limitInputPixels: 40_000_000
+  })
+    .rotate()
+    .resize({
+      width: 1200,
+      height: 1200,
+      fit: 'inside',
+      withoutEnlargement: true
+    })
+    .webp({ quality: 78, effort: 4 })
+    .toBuffer()
+
   const supabase = getServiceSupabaseClient()
-  const filePath = `projects/${randomUUID()}.${extension}`
+  const filePath = `projects/${randomUUID()}.webp`
   const { data, error } = await supabase.storage
     .from(PROJECT_IMAGE_BUCKET)
-    .upload(filePath, file, { contentType: file.type, upsert: false })
+    .upload(filePath, image, {
+      cacheControl: '31536000',
+      contentType: 'image/webp',
+      upsert: false
+    })
 
   if (error) {
     throw new Error(`Could not upload project image: ${error.message}`)

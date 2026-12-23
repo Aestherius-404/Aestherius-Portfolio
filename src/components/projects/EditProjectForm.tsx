@@ -44,6 +44,19 @@ export default function EditProjectForm({ project }: { project: Project }) {
         <input name="imageUrl" defaultValue={project.imageUrl ?? ""} className="w-full rounded-lg border border-brand-border bg-brand-bg p-3 text-brand-text focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/30" />
       </div>
       <div>
+        <label htmlFor="image" className="mb-1 block font-medium text-brand-dark">Replace image (GIF, JPEG, PNG, or WebP; max 4 MB)</label>
+        <input
+          id="image"
+          name="image"
+          type="file"
+          accept="image/gif,image/jpeg,image/png,image/webp"
+          className="w-full rounded-lg border border-brand-border bg-brand-bg p-2 text-brand-text"
+        />
+        <p className="mt-1 text-sm text-brand-muted">
+          New uploads are resized and compressed to WebP.
+        </p>
+      </div>
+      <div>
         <label className="mb-1 block font-medium text-brand-dark">Live URL</label>
         <input name="liveUrl" defaultValue={project.liveUrl ?? ""} className="w-full rounded-lg border border-brand-border bg-brand-bg p-3 text-brand-text focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/30" />
       </div>
