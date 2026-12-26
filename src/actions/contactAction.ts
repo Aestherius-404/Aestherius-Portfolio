@@ -7,7 +7,12 @@ const MIN_FILL_TIME_MS = 3000;
 
 const schema = z.object({
   name: z.string().min(2, "Name is too short"),
-  email: z.email("Enter a valid email"),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254, "Email address is too long")
+    .pipe(z.email("Enter a valid email")),
   message: z.string().min(10, "Message is too short")
 });
 

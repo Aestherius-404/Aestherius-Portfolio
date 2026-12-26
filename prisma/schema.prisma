@@ -36,6 +36,31 @@ model ContactMessage {
   createdAt DateTime @default(now())
 }
 
+enum EmailSubscriptionStatus {
+  PENDING
+  ACTIVE
+  UNSUBSCRIBED
+}
+
+model EmailSubscription {
+  id                    String                  @id @default(cuid())
+  email                 String                  @unique
+  status                EmailSubscriptionStatus @default(PENDING)
+  source                String                  @default("homepage")
+  consentedAt           DateTime                @default(now())
+  consentVersion        String                  @default("early-access-v1")
+  subscribedAt          DateTime                @default(now())
+  verifiedAt            DateTime?
+  verificationTokenHash String?                 @unique
+  verificationExpiresAt DateTime?
+  verificationSentAt    DateTime?
+  unsubscribedAt        DateTime?
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  @@index([status, subscribedAt])
+}
+
 model Tag {
   id   String @id @default(cuid())
   name String @unique
@@ -48,4 +73,3 @@ model VisitorStat {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
-
